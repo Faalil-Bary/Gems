@@ -1,0 +1,103 @@
+import { SaleService } from './sale.service';
+import { CreateSaleDto } from './dto/create-sale.dto';
+export declare class SaleController {
+    private readonly saleService;
+    constructor(saleService: SaleService);
+    create(gemId: number, createSaleDto: CreateSaleDto): Promise<{
+        trip: {
+            createdAt: Date;
+            id: number;
+            name: string;
+            location: string;
+            startDate: Date;
+            endDate: Date;
+        } | null;
+        gem: {
+            createdAt: Date;
+            id: number;
+            name: string;
+            location: string | null;
+            code: string | null;
+            type: string;
+            weight: number;
+            color: string;
+            ownership: string;
+            status: import(".prisma/client").$Enums.GemStatus;
+            purchasePrice: number;
+            purchaseDate: Date;
+            description: string | null;
+            images: string[];
+            certificateImage: string | null;
+            certificateCost: number | null;
+        };
+        costs: {
+            createdAt: Date;
+            id: number;
+            type: import(".prisma/client").$Enums.CostType;
+            amount: number;
+            saleId: number;
+            notes: string | null;
+        }[];
+    } & {
+        createdAt: Date;
+        id: number;
+        soldPrice: number;
+        soldDate: Date;
+        buyerName: string;
+        paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
+        gemId: number;
+        tripId: number | null;
+    }>;
+    findAll(): Promise<{
+        profit: number;
+        trip: {
+            createdAt: Date;
+            id: number;
+            name: string;
+            location: string;
+            startDate: Date;
+            endDate: Date;
+        } | null;
+        gem: {
+            createdAt: Date;
+            id: number;
+            name: string;
+            location: string | null;
+            code: string | null;
+            type: string;
+            weight: number;
+            color: string;
+            ownership: string;
+            status: import(".prisma/client").$Enums.GemStatus;
+            purchasePrice: number;
+            purchaseDate: Date;
+            description: string | null;
+            images: string[];
+            certificateImage: string | null;
+            certificateCost: number | null;
+        };
+        payments: {
+            createdAt: Date;
+            id: number;
+            amount: number;
+            paymentDate: Date;
+            saleId: number;
+        }[];
+        costs: {
+            createdAt: Date;
+            id: number;
+            type: import(".prisma/client").$Enums.CostType;
+            amount: number;
+            saleId: number;
+            notes: string | null;
+        }[];
+        createdAt: Date;
+        id: number;
+        soldPrice: number;
+        soldDate: Date;
+        buyerName: string;
+        paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
+        gemId: number;
+        tripId: number | null;
+    }[]>;
+}
