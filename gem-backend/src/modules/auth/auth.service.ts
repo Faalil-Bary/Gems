@@ -1,18 +1,25 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
+import { PrismaService } from '../../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
-    constructor(private jwtService: JwtService) { }
+    constructor(
+        private jwtService: JwtService,
+        private prisma: PrismaService,
+    ) { }
 
     async login(loginDto: LoginDto) {
-        // Phase 1: Simple local login (mocked user)
         const { username, password } = loginDto;
 
-        // In a real app, we would check the password hash from the DB
-        if (username === 'admin' && password === 'admin123') {
-            const payload = { username, sub: 1 };
+        const user = await this.prisma.user.findUnique({
+            where: { username },
+        });
+
+        if (user && await bcrypt.compare(password, user.password)) {
+            const payload = { username, sub: user.id };
             return {
                 access_token: this.jwtService.sign(payload),
             };
@@ -21,3 +28,4 @@ export class AuthService {
         throw new UnauthorizedException('Invalid credentials');
     }
 }
+

@@ -4,7 +4,7 @@ import { UpdateGemDto } from './dto/update-gem.dto';
 export declare class GemController {
     private readonly gemService;
     constructor(gemService: GemService);
-    create(createGemDto: CreateGemDto): Promise<{
+    create(createGemDto: CreateGemDto, req: any): Promise<{
         createdAt: Date;
         id: number;
         name: string;
@@ -13,22 +13,27 @@ export declare class GemController {
         type: string;
         weight: number;
         color: string;
-        ownership: string;
         status: import(".prisma/client").$Enums.GemStatus;
+        acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+        ownerName: string | null;
+        partnershipType: import(".prisma/client").$Enums.PartnershipType;
+        myPercentage: number;
         purchasePrice: number;
         purchaseDate: Date;
         description: string | null;
         images: string[];
         certificateImage: string | null;
         certificateCost: number | null;
+        userId: number;
     }>;
-    findAll(): Promise<({
+    findAll(req: any): Promise<({
         sale: {
             createdAt: Date;
             id: number;
             soldPrice: number;
             soldDate: Date;
             buyerName: string;
+            buyerContact: string | null;
             paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
             gemId: number;
             tripId: number | null;
@@ -42,16 +47,20 @@ export declare class GemController {
         type: string;
         weight: number;
         color: string;
-        ownership: string;
         status: import(".prisma/client").$Enums.GemStatus;
+        acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+        ownerName: string | null;
+        partnershipType: import(".prisma/client").$Enums.PartnershipType;
+        myPercentage: number;
         purchasePrice: number;
         purchaseDate: Date;
         description: string | null;
         images: string[];
         certificateImage: string | null;
         certificateCost: number | null;
+        userId: number;
     })[]>;
-    findOne(id: number): Promise<{
+    findOne(id: number, req: any): Promise<{
         sale: ({
             trip: {
                 createdAt: Date;
@@ -82,6 +91,7 @@ export declare class GemController {
             soldPrice: number;
             soldDate: Date;
             buyerName: string;
+            buyerContact: string | null;
             paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
             gemId: number;
             tripId: number | null;
@@ -95,16 +105,20 @@ export declare class GemController {
         type: string;
         weight: number;
         color: string;
-        ownership: string;
         status: import(".prisma/client").$Enums.GemStatus;
+        acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+        ownerName: string | null;
+        partnershipType: import(".prisma/client").$Enums.PartnershipType;
+        myPercentage: number;
         purchasePrice: number;
         purchaseDate: Date;
         description: string | null;
         images: string[];
         certificateImage: string | null;
         certificateCost: number | null;
+        userId: number;
     }>;
-    update(id: number, updateGemDto: UpdateGemDto): Promise<{
+    update(id: number, updateGemDto: UpdateGemDto, req: any): Promise<{
         createdAt: Date;
         id: number;
         name: string;
@@ -113,13 +127,17 @@ export declare class GemController {
         type: string;
         weight: number;
         color: string;
-        ownership: string;
         status: import(".prisma/client").$Enums.GemStatus;
+        acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+        ownerName: string | null;
+        partnershipType: import(".prisma/client").$Enums.PartnershipType;
+        myPercentage: number;
         purchasePrice: number;
         purchaseDate: Date;
         description: string | null;
         images: string[];
         certificateImage: string | null;
         certificateCost: number | null;
+        userId: number;
     }>;
 }

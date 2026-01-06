@@ -7,7 +7,7 @@ import { startOfMonth, subMonths, endOfMonth, parse } from 'date-fns';
 export class DashboardService {
     constructor(private prisma: PrismaService) { }
 
-    async getSummary(query: SummaryQueryDto) {
+    async getSummary(userId: number, query: SummaryQueryDto) {
         const { range, month, tripId } = query;
         let startDate: Date | undefined;
         let endDate: Date | undefined;
@@ -27,7 +27,7 @@ export class DashboardService {
             }
         }
 
-        const where: any = {};
+        const where: any = { gem: { userId } };
         if (startDate && endDate) {
             where.soldDate = { gte: startDate, lte: endDate };
         }
@@ -36,8 +36,8 @@ export class DashboardService {
         }
 
         // 1. Gems stats
-        const gemsInHand = await this.prisma.gem.count({ where: { status: 'AVAILABLE' } });
-        const gemsSold = await this.prisma.gem.count({ where: { status: 'SOLD' } });
+        const gemsInHand = await this.prisma.gem.count({ where: { status: 'AVAILABLE', userId } });
+        const gemsSold = await this.prisma.gem.count({ where: { status: 'SOLD', userId } });
 
         // 2. Sales data for financial stats
         const sales = await this.prisma.sale.findMany({
@@ -46,7 +46,6 @@ export class DashboardService {
                 gem: true,
                 payments: true,
                 costs: true,
-                trip: true,
             },
         });
 
@@ -58,8 +57,11 @@ export class DashboardService {
             totalRevenue += sale.soldPrice;
 
             const totalCosts = sale.costs.reduce((sum, cost) => sum + cost.amount, 0);
-            const profit = sale.soldPrice - sale.gem.purchasePrice - totalCosts;
-            totalProfit += profit;
+            const fullProfit = sale.soldPrice - sale.gem.purchasePrice - totalCosts;
+
+            // Apply partnership split
+            const myShare = (fullProfit * (sale.gem.myPercentage / 100));
+            totalProfit += myShare;
 
             const totalPaid = sale.payments.reduce((sum, p) => sum + p.amount, 0);
             if (totalPaid < sale.soldPrice) {
@@ -73,26 +75,30 @@ export class DashboardService {
             const trips = await this.prisma.trip.findMany({
                 include: {
                     sales: {
-                        include: { gem: true, costs: true, payments: true }
+                        where: { gem: { userId } },
+                        include: { gem: true, costs: true }
                     }
                 }
             });
 
-            tripSummary = trips.map(trip => {
-                const tripRevenue = trip.sales.reduce((sum, s) => sum + s.soldPrice, 0);
-                const tripProfit = trip.sales.reduce((sum, s) => {
-                    const costs = s.costs.reduce((cSum, c) => cSum + c.amount, 0);
-                    return sum + (s.soldPrice - s.gem.purchasePrice - costs);
-                }, 0);
+            tripSummary = trips
+                .filter(trip => trip.sales.length > 0)
+                .map(trip => {
+                    const tripRevenue = trip.sales.reduce((sum, s) => sum + s.soldPrice, 0);
+                    const tripProfit = trip.sales.reduce((sum, s) => {
+                        const costs = s.costs.reduce((cSum, c) => cSum + c.amount, 0);
+                        const fullProfit = s.soldPrice - s.gem.purchasePrice - costs;
+                        return sum + (fullProfit * (s.gem.myPercentage / 100));
+                    }, 0);
 
-                return {
-                    id: trip.id,
-                    name: trip.name,
-                    revenue: tripRevenue,
-                    profit: tripProfit,
-                    saleCount: trip.sales.length
-                };
-            });
+                    return {
+                        id: trip.id,
+                        name: trip.name,
+                        revenue: tripRevenue,
+                        profit: tripProfit,
+                        saleCount: trip.sales.length
+                    };
+                });
         }
 
         return {
@@ -105,9 +111,9 @@ export class DashboardService {
         };
     }
 
-    async getRecentSales(limit: number = 5) {
+    async getRecentSales(userId: number, limit: number = 5) {
         return this.prisma.gem.findMany({
-            where: { status: 'SOLD' },
+            where: { status: 'SOLD', userId },
             include: {
                 sale: {
                     include: {

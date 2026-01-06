@@ -7,6 +7,7 @@ import { PaymentModule } from './modules/payment/payment.module';
 import { TripModule } from './modules/trip/trip.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SupabaseModule } from './supabase/supabase.module';
 
 @Module({
     imports: [
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
         PaymentModule,
         TripModule,
         DashboardModule,
+        SupabaseModule,
     ],
 })
 export class AppModule { }

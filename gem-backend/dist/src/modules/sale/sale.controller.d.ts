@@ -3,7 +3,7 @@ import { CreateSaleDto } from './dto/create-sale.dto';
 export declare class SaleController {
     private readonly saleService;
     constructor(saleService: SaleService);
-    create(gemId: number, createSaleDto: CreateSaleDto): Promise<{
+    create(gemId: number, createSaleDto: CreateSaleDto, req: any): Promise<{
         trip: {
             createdAt: Date;
             id: number;
@@ -21,14 +21,18 @@ export declare class SaleController {
             type: string;
             weight: number;
             color: string;
-            ownership: string;
             status: import(".prisma/client").$Enums.GemStatus;
+            acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+            ownerName: string | null;
+            partnershipType: import(".prisma/client").$Enums.PartnershipType;
+            myPercentage: number;
             purchasePrice: number;
             purchaseDate: Date;
             description: string | null;
             images: string[];
             certificateImage: string | null;
             certificateCost: number | null;
+            userId: number;
         };
         costs: {
             createdAt: Date;
@@ -44,12 +48,16 @@ export declare class SaleController {
         soldPrice: number;
         soldDate: Date;
         buyerName: string;
+        buyerContact: string | null;
         paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
         gemId: number;
         tripId: number | null;
     }>;
-    findAll(): Promise<{
-        profit: number;
+    findAll(req: any): Promise<{
+        profit: {
+            total: number;
+            mine: number;
+        };
         trip: {
             createdAt: Date;
             id: number;
@@ -67,14 +75,18 @@ export declare class SaleController {
             type: string;
             weight: number;
             color: string;
-            ownership: string;
             status: import(".prisma/client").$Enums.GemStatus;
+            acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+            ownerName: string | null;
+            partnershipType: import(".prisma/client").$Enums.PartnershipType;
+            myPercentage: number;
             purchasePrice: number;
             purchaseDate: Date;
             description: string | null;
             images: string[];
             certificateImage: string | null;
             certificateCost: number | null;
+            userId: number;
         };
         payments: {
             createdAt: Date;
@@ -96,6 +108,7 @@ export declare class SaleController {
         soldPrice: number;
         soldDate: Date;
         buyerName: string;
+        buyerContact: string | null;
         paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
         gemId: number;
         tripId: number | null;

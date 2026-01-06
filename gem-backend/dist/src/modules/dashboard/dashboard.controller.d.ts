@@ -3,7 +3,7 @@ import { SummaryQueryDto } from './dto/summary-query.dto';
 export declare class DashboardController {
     private readonly dashboardService;
     constructor(dashboardService: DashboardService);
-    getSummary(query: SummaryQueryDto): Promise<{
+    getSummary(query: SummaryQueryDto, req: any): Promise<{
         gemsInHand: number;
         gemsSold: number;
         totalRevenue: number;
@@ -11,7 +11,7 @@ export declare class DashboardController {
         pendingPayments: number;
         tripSummary: any[];
     }>;
-    getRecentSales(limit?: number): Promise<({
+    getRecentSales(limit: number | undefined, req: any): Promise<({
         sale: ({
             payments: {
                 createdAt: Date;
@@ -34,6 +34,7 @@ export declare class DashboardController {
             soldPrice: number;
             soldDate: Date;
             buyerName: string;
+            buyerContact: string | null;
             paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
             gemId: number;
             tripId: number | null;
@@ -47,13 +48,17 @@ export declare class DashboardController {
         type: string;
         weight: number;
         color: string;
-        ownership: string;
         status: import(".prisma/client").$Enums.GemStatus;
+        acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
+        ownerName: string | null;
+        partnershipType: import(".prisma/client").$Enums.PartnershipType;
+        myPercentage: number;
         purchasePrice: number;
         purchaseDate: Date;
         description: string | null;
         images: string[];
         certificateImage: string | null;
         certificateCost: number | null;
+        userId: number;
     })[]>;
 }

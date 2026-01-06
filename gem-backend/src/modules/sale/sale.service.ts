@@ -6,9 +6,9 @@ import { CreateSaleDto } from './dto/create-sale.dto';
 export class SaleService {
     constructor(private prisma: PrismaService) { }
 
-    async create(gemId: number, createSaleDto: CreateSaleDto) {
-        const gem = await this.prisma.gem.findUnique({ where: { id: gemId } });
-        if (!gem) throw new NotFoundException(`Gem with ID ${gemId} not found`);
+    async create(gemId: number, userId: number, createSaleDto: CreateSaleDto) {
+        const gem = await this.prisma.gem.findFirst({ where: { id: gemId, userId } });
+        if (!gem) throw new NotFoundException(`Gem with ID ${gemId} not found or access denied`);
         if (gem.status === 'SOLD') throw new BadRequestException('Gem is already sold');
 
         return this.prisma.$transaction(async (tx) => {
@@ -23,6 +23,7 @@ export class SaleService {
                 data: {
                     gemId,
                     soldPrice: createSaleDto.soldPrice,
+                    soldDate: createSaleDto.soldDate ? new Date(createSaleDto.soldDate) : new Date(),
                     buyerName: createSaleDto.buyerName,
                     tripId: createSaleDto.tripId,
                     costs: {
@@ -40,8 +41,11 @@ export class SaleService {
         });
     }
 
-    async findAll() {
+    async findAll(userId: number) {
         const sales = await this.prisma.sale.findMany({
+            where: {
+                gem: { userId }
+            },
             include: {
                 gem: true,
                 payments: true,
@@ -51,11 +55,18 @@ export class SaleService {
             orderBy: { soldDate: 'desc' },
         });
 
-        // Dynamic profit calculation
+        // Dynamic profit calculation respecting partnership
         return sales.map((sale) => {
             const totalCosts = sale.costs.reduce((sum, cost) => sum + cost.amount, 0);
-            const profit = sale.soldPrice - sale.gem.purchasePrice - totalCosts;
-            return { ...sale, profit };
+            const totalProfit = sale.soldPrice - sale.gem.purchasePrice - totalCosts;
+            const myProfit = totalProfit * (sale.gem.myPercentage / 100);
+            return {
+                ...sale,
+                profit: {
+                    total: totalProfit,
+                    mine: myProfit
+                }
+            };
         });
     }
 }

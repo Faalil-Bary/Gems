@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, ParseIntPipe, Request } from '@nestjs/common';
 import { SaleService } from './sale.service';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
@@ -13,13 +13,17 @@ export class SaleController {
 
     @Post(':gemId')
     @ApiOperation({ summary: 'Create a sale for a specific gem' })
-    create(@Param('gemId', ParseIntPipe) gemId: number, @Body() createSaleDto: CreateSaleDto) {
-        return this.saleService.create(gemId, createSaleDto);
+    create(
+        @Param('gemId', ParseIntPipe) gemId: number,
+        @Body() createSaleDto: CreateSaleDto,
+        @Request() req: any
+    ) {
+        return this.saleService.create(gemId, req.user.sub, createSaleDto);
     }
 
     @Get()
     @ApiOperation({ summary: 'Get all sales' })
-    findAll() {
-        return this.saleService.findAll();
+    findAll(@Request() req: any) {
+        return this.saleService.findAll(req.user.sub);
     }
 }

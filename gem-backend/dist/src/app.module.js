@@ -16,6 +16,7 @@ const payment_module_1 = require("./modules/payment/payment.module");
 const trip_module_1 = require("./modules/trip/trip.module");
 const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
 const prisma_module_1 = require("./prisma/prisma.module");
+const supabase_module_1 = require("./supabase/supabase.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -30,6 +31,7 @@ exports.AppModule = AppModule = __decorate([
             payment_module_1.PaymentModule,
             trip_module_1.TripModule,
             dashboard_module_1.DashboardModule,
+            supabase_module_1.SupabaseModule,
         ],
     })
 ], AppModule);

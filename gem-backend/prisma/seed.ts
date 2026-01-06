@@ -1,4 +1,5 @@
 import { PrismaClient, GemStatus, PaymentStatus, CostType } from '@prisma/client'
+import * as bcrypt from 'bcrypt'
 
 const prisma = new PrismaClient()
 
@@ -12,12 +13,16 @@ async function main() {
     await prisma.user.deleteMany()
 
     // Create a user
-    await prisma.user.create({
+    const hashedPassword = await bcrypt.hash('admin123', 10)
+    const user = await prisma.user.create({
         data: {
             username: 'admin',
-            password: 'password123', // In a real app this should be hashed
+            password: hashedPassword,
         },
     })
+
+    const userId = user.id
+
 
     // Create a trip
     const trip1 = await prisma.trip.create({
@@ -50,7 +55,10 @@ async function main() {
             purchaseDate: new Date('2025-01-10'),
             status: GemStatus.SOLD,
             location: 'Dubai Safe Box',
-            ownership: 'SELF',
+            acquisitionType: 'BOUGHT',
+            partnershipType: 'NONE',
+            myPercentage: 100,
+            userId,
             images: ['https://images.unsplash.com/photo-1626330335032-9cb7708112f8?q=80&w=800&auto=format&fit=crop'],
         },
     })
@@ -66,7 +74,10 @@ async function main() {
             purchaseDate: new Date('2025-01-12'),
             status: GemStatus.AVAILABLE,
             location: 'Bangkok Office',
-            ownership: 'PARTNER',
+            acquisitionType: 'BOUGHT',
+            partnershipType: 'PARTNERED',
+            myPercentage: 50,
+            userId,
             images: ['https://images.unsplash.com/photo-1599643477877-530eb83abc8e?q=80&w=800&auto=format&fit=crop'],
         },
     })
@@ -82,7 +93,11 @@ async function main() {
             purchaseDate: new Date('2025-02-20'),
             status: GemStatus.AVAILABLE,
             location: 'London Showroom',
-            ownership: 'SELF',
+            acquisitionType: 'CONSIGNMENT',
+            ownerName: 'Mr. Zahir',
+            partnershipType: 'NONE',
+            myPercentage: 100,
+            userId,
             images: ['https://images.unsplash.com/photo-1617043743559-51636a056a28?q=80&w=800&auto=format&fit=crop'],
         },
     })
@@ -94,6 +109,7 @@ async function main() {
             soldPrice: 18000,
             soldDate: new Date('2025-01-25'),
             buyerName: 'John Doe Precious Gems',
+            buyerContact: '+971 50 123 4567',
             paymentStatus: PaymentStatus.PARTIAL,
             tripId: trip1.id,
         },

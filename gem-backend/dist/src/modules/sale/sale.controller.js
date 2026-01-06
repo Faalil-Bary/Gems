@@ -22,11 +22,11 @@ let SaleController = class SaleController {
     constructor(saleService) {
         this.saleService = saleService;
     }
-    create(gemId, createSaleDto) {
-        return this.saleService.create(gemId, createSaleDto);
+    create(gemId, createSaleDto, req) {
+        return this.saleService.create(gemId, req.user.sub, createSaleDto);
     }
-    findAll() {
-        return this.saleService.findAll();
+    findAll(req) {
+        return this.saleService.findAll(req.user.sub);
     }
 };
 exports.SaleController = SaleController;
@@ -35,15 +35,17 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Create a sale for a specific gem' }),
     __param(0, (0, common_1.Param)('gemId', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, create_sale_dto_1.CreateSaleDto]),
+    __metadata("design:paramtypes", [Number, create_sale_dto_1.CreateSaleDto, Object]),
     __metadata("design:returntype", void 0)
 ], SaleController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all sales' }),
+    __param(0, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], SaleController.prototype, "findAll", null);
 exports.SaleController = SaleController = __decorate([

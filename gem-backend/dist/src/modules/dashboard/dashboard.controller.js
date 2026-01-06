@@ -17,15 +17,16 @@ const common_1 = require("@nestjs/common");
 const dashboard_service_1 = require("./dashboard.service");
 const summary_query_dto_1 = require("./dto/summary-query.dto");
 const swagger_1 = require("@nestjs/swagger");
+const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 let DashboardController = class DashboardController {
     constructor(dashboardService) {
         this.dashboardService = dashboardService;
     }
-    getSummary(query) {
-        return this.dashboardService.getSummary(query);
+    getSummary(query, req) {
+        return this.dashboardService.getSummary(req.user.sub, query);
     }
-    getRecentSales(limit) {
-        return this.dashboardService.getRecentSales(limit);
+    getRecentSales(limit = 5, req) {
+        return this.dashboardService.getRecentSales(req.user.sub, limit);
     }
 };
 exports.DashboardController = DashboardController;
@@ -33,20 +34,24 @@ __decorate([
     (0, common_1.Get)('summary'),
     (0, swagger_1.ApiOperation)({ summary: 'Get dashboard summary with filters' }),
     __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [summary_query_dto_1.SummaryQueryDto]),
+    __metadata("design:paramtypes", [summary_query_dto_1.SummaryQueryDto, Object]),
     __metadata("design:returntype", void 0)
 ], DashboardController.prototype, "getSummary", null);
 __decorate([
     (0, common_1.Get)('recent-sales'),
     (0, swagger_1.ApiOperation)({ summary: 'Get recent sales' }),
     __param(0, (0, common_1.Query)('limit')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], DashboardController.prototype, "getRecentSales", null);
 exports.DashboardController = DashboardController = __decorate([
     (0, swagger_1.ApiTags)('dashboard'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('dashboard'),
     __metadata("design:paramtypes", [dashboard_service_1.DashboardService])
 ], DashboardController);

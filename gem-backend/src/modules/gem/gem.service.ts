@@ -7,38 +7,40 @@ import { UpdateGemDto } from './dto/update-gem.dto';
 export class GemService {
     constructor(private prisma: PrismaService) { }
 
-    async create(createGemDto: CreateGemDto) {
+    async create(userId: number, createGemDto: CreateGemDto) {
         return this.prisma.gem.create({
             data: {
                 ...createGemDto,
+                userId,
                 purchaseDate: new Date(createGemDto.purchaseDate),
             },
         });
     }
 
-    async findAll() {
+    async findAll(userId: number) {
         return this.prisma.gem.findMany({
+            where: { userId },
             orderBy: { createdAt: 'desc' },
             include: { sale: true },
         });
     }
 
-    async findOne(id: number) {
-        const gem = await this.prisma.gem.findUnique({
-            where: { id },
+    async findOne(id: number, userId: number) {
+        const gem = await this.prisma.gem.findFirst({
+            where: { id, userId },
             include: { sale: { include: { payments: true, costs: true, trip: true } } },
         });
-        if (!gem) throw new NotFoundException(`Gem with ID ${id} not found`);
+        if (!gem) throw new NotFoundException(`Gem with ID ${id} not found or access denied`);
         return gem;
     }
 
-    async update(id: number, updateGemDto: UpdateGemDto) {
+    async update(id: number, userId: number, updateGemDto: UpdateGemDto) {
         const data = { ...updateGemDto };
         if (updateGemDto.purchaseDate) {
             data.purchaseDate = new Date(updateGemDto.purchaseDate) as any;
         }
         return this.prisma.gem.update({
-            where: { id },
+            where: { id, userId },
             data,
         });
     }

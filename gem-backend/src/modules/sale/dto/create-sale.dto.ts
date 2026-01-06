@@ -37,6 +37,11 @@ export class CreateSaleDto {
     @IsNumber()
     tripId?: number;
 
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsString()
+    soldDate?: string;
+
     @ApiProperty({ type: [AdditionalCostDto], required: false })
     @IsOptional()
     @IsArray()

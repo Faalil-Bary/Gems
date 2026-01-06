@@ -9,9 +9,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateGemDto = void 0;
+exports.CreateGemDto = exports.PartnershipType = exports.AcquisitionType = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
+var AcquisitionType;
+(function (AcquisitionType) {
+    AcquisitionType["BOUGHT"] = "BOUGHT";
+    AcquisitionType["CONSIGNMENT"] = "CONSIGNMENT";
+})(AcquisitionType || (exports.AcquisitionType = AcquisitionType = {}));
+var PartnershipType;
+(function (PartnershipType) {
+    PartnershipType["NONE"] = "NONE";
+    PartnershipType["PARTNERED"] = "PARTNERED";
+})(PartnershipType || (exports.PartnershipType = PartnershipType = {}));
 class CreateGemDto {
 }
 exports.CreateGemDto = CreateGemDto;
@@ -20,6 +30,12 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateGemDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "code", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
     (0, class_validator_1.IsString)(),
@@ -36,6 +52,12 @@ __decorate([
     __metadata("design:type", String)
 ], CreateGemDto.prototype, "color", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "description", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)(),
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
@@ -45,4 +67,45 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], CreateGemDto.prototype, "purchaseDate", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ enum: AcquisitionType }),
+    (0, class_validator_1.IsEnum)(AcquisitionType),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "acquisitionType", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "ownerName", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ enum: PartnershipType }),
+    (0, class_validator_1.IsEnum)(PartnershipType),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "partnershipType", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)(),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(100),
+    __metadata("design:type", Number)
+], CreateGemDto.prototype, "myPercentage", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "location", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false, type: [String] }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    __metadata("design:type", Array)
+], CreateGemDto.prototype, "images", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "certificateImage", void 0);
 //# sourceMappingURL=create-gem.dto.js.map

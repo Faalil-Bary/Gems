@@ -16,10 +16,10 @@ let SaleService = class SaleService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async create(gemId, createSaleDto) {
-        const gem = await this.prisma.gem.findUnique({ where: { id: gemId } });
+    async create(gemId, userId, createSaleDto) {
+        const gem = await this.prisma.gem.findFirst({ where: { id: gemId, userId } });
         if (!gem)
-            throw new common_1.NotFoundException(`Gem with ID ${gemId} not found`);
+            throw new common_1.NotFoundException(`Gem with ID ${gemId} not found or access denied`);
         if (gem.status === 'SOLD')
             throw new common_1.BadRequestException('Gem is already sold');
         return this.prisma.$transaction(async (tx) => {
@@ -31,6 +31,7 @@ let SaleService = class SaleService {
                 data: {
                     gemId,
                     soldPrice: createSaleDto.soldPrice,
+                    soldDate: createSaleDto.soldDate ? new Date(createSaleDto.soldDate) : new Date(),
                     buyerName: createSaleDto.buyerName,
                     tripId: createSaleDto.tripId,
                     costs: {
@@ -46,8 +47,11 @@ let SaleService = class SaleService {
             return sale;
         });
     }
-    async findAll() {
+    async findAll(userId) {
         const sales = await this.prisma.sale.findMany({
+            where: {
+                gem: { userId }
+            },
             include: {
                 gem: true,
                 payments: true,
@@ -58,8 +62,15 @@ let SaleService = class SaleService {
         });
         return sales.map((sale) => {
             const totalCosts = sale.costs.reduce((sum, cost) => sum + cost.amount, 0);
-            const profit = sale.soldPrice - sale.gem.purchasePrice - totalCosts;
-            return { ...sale, profit };
+            const totalProfit = sale.soldPrice - sale.gem.purchasePrice - totalCosts;
+            const myProfit = totalProfit * (sale.gem.myPercentage / 100);
+            return {
+                ...sale,
+                profit: {
+                    total: totalProfit,
+                    mine: myProfit
+                }
+            };
         });
     }
 };

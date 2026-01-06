@@ -57,6 +57,12 @@ __decorate([
     __metadata("design:type", Number)
 ], CreateSaleDto.prototype, "tripId", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateSaleDto.prototype, "soldDate", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ type: [AdditionalCostDto], required: false }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),

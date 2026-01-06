@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const client_1 = require("@prisma/client");
+const bcrypt = require("bcrypt");
 const prisma = new client_1.PrismaClient();
 async function main() {
     await prisma.payment.deleteMany();
@@ -9,12 +10,14 @@ async function main() {
     await prisma.gem.deleteMany();
     await prisma.trip.deleteMany();
     await prisma.user.deleteMany();
-    await prisma.user.create({
+    const hashedPassword = await bcrypt.hash('admin123', 10);
+    const user = await prisma.user.create({
         data: {
             username: 'admin',
-            password: 'password123',
+            password: hashedPassword,
         },
     });
+    const userId = user.id;
     const trip1 = await prisma.trip.create({
         data: {
             name: 'Burma Expedition 2025',
@@ -42,7 +45,10 @@ async function main() {
             purchaseDate: new Date('2025-01-10'),
             status: client_1.GemStatus.SOLD,
             location: 'Dubai Safe Box',
-            ownership: 'SELF',
+            acquisitionType: 'BOUGHT',
+            partnershipType: 'NONE',
+            myPercentage: 100,
+            userId,
             images: ['https://images.unsplash.com/photo-1626330335032-9cb7708112f8?q=80&w=800&auto=format&fit=crop'],
         },
     });
@@ -57,7 +63,10 @@ async function main() {
             purchaseDate: new Date('2025-01-12'),
             status: client_1.GemStatus.AVAILABLE,
             location: 'Bangkok Office',
-            ownership: 'PARTNER',
+            acquisitionType: 'BOUGHT',
+            partnershipType: 'PARTNERED',
+            myPercentage: 50,
+            userId,
             images: ['https://images.unsplash.com/photo-1599643477877-530eb83abc8e?q=80&w=800&auto=format&fit=crop'],
         },
     });
@@ -72,7 +81,11 @@ async function main() {
             purchaseDate: new Date('2025-02-20'),
             status: client_1.GemStatus.AVAILABLE,
             location: 'London Showroom',
-            ownership: 'SELF',
+            acquisitionType: 'CONSIGNMENT',
+            ownerName: 'Mr. Zahir',
+            partnershipType: 'NONE',
+            myPercentage: 100,
+            userId,
             images: ['https://images.unsplash.com/photo-1617043743559-51636a056a28?q=80&w=800&auto=format&fit=crop'],
         },
     });
@@ -82,6 +95,7 @@ async function main() {
             soldPrice: 18000,
             soldDate: new Date('2025-01-25'),
             buyerName: 'John Doe Precious Gems',
+            buyerContact: '+971 50 123 4567',
             paymentStatus: client_1.PaymentStatus.PARTIAL,
             tripId: trip1.id,
         },

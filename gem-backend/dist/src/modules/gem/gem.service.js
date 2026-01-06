@@ -16,36 +16,38 @@ let GemService = class GemService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async create(createGemDto) {
+    async create(userId, createGemDto) {
         return this.prisma.gem.create({
             data: {
                 ...createGemDto,
+                userId,
                 purchaseDate: new Date(createGemDto.purchaseDate),
             },
         });
     }
-    async findAll() {
+    async findAll(userId) {
         return this.prisma.gem.findMany({
+            where: { userId },
             orderBy: { createdAt: 'desc' },
             include: { sale: true },
         });
     }
-    async findOne(id) {
-        const gem = await this.prisma.gem.findUnique({
-            where: { id },
+    async findOne(id, userId) {
+        const gem = await this.prisma.gem.findFirst({
+            where: { id, userId },
             include: { sale: { include: { payments: true, costs: true, trip: true } } },
         });
         if (!gem)
-            throw new common_1.NotFoundException(`Gem with ID ${id} not found`);
+            throw new common_1.NotFoundException(`Gem with ID ${id} not found or access denied`);
         return gem;
     }
-    async update(id, updateGemDto) {
+    async update(id, userId, updateGemDto) {
         const data = { ...updateGemDto };
         if (updateGemDto.purchaseDate) {
             data.purchaseDate = new Date(updateGemDto.purchaseDate);
         }
         return this.prisma.gem.update({
-            where: { id },
+            where: { id, userId },
             data,
         });
     }

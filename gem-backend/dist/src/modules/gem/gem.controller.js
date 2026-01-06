@@ -18,21 +18,22 @@ const gem_service_1 = require("./gem.service");
 const create_gem_dto_1 = require("./dto/create-gem.dto");
 const update_gem_dto_1 = require("./dto/update-gem.dto");
 const swagger_1 = require("@nestjs/swagger");
+const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 let GemController = class GemController {
     constructor(gemService) {
         this.gemService = gemService;
     }
-    create(createGemDto) {
-        return this.gemService.create(createGemDto);
+    create(createGemDto, req) {
+        return this.gemService.create(req.user.sub, createGemDto);
     }
-    findAll() {
-        return this.gemService.findAll();
+    findAll(req) {
+        return this.gemService.findAll(req.user.sub);
     }
-    findOne(id) {
-        return this.gemService.findOne(id);
+    findOne(id, req) {
+        return this.gemService.findOne(id, req.user.sub);
     }
-    update(id, updateGemDto) {
-        return this.gemService.update(id, updateGemDto);
+    update(id, updateGemDto, req) {
+        return this.gemService.update(id, req.user.sub, updateGemDto);
     }
 };
 exports.GemController = GemController;
@@ -40,23 +41,26 @@ __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Create a new gem' }),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_gem_dto_1.CreateGemDto]),
+    __metadata("design:paramtypes", [create_gem_dto_1.CreateGemDto, Object]),
     __metadata("design:returntype", void 0)
 ], GemController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all gems' }),
+    __param(0, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], GemController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a gem by ID' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], GemController.prototype, "findOne", null);
 __decorate([
@@ -64,12 +68,15 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Update a gem' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, update_gem_dto_1.UpdateGemDto]),
+    __metadata("design:paramtypes", [Number, update_gem_dto_1.UpdateGemDto, Object]),
     __metadata("design:returntype", void 0)
 ], GemController.prototype, "update", null);
 exports.GemController = GemController = __decorate([
     (0, swagger_1.ApiTags)('gems'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('gems'),
     __metadata("design:paramtypes", [gem_service_1.GemService])
 ], GemController);
