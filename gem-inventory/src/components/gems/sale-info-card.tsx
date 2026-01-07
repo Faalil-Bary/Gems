@@ -29,7 +29,7 @@ export function SaleInfoCard({ gem }: SaleInfoCardProps) {
                         <DollarSign className="h-4 w-4 text-primary" />
                         Sales Transaction
                     </span>
-                    {profit !== null && <ProfitBadge profit={profit} className="scale-90" />}
+                    {profit.mine !== null && <ProfitBadge profit={profit} label={gem.partnershipType === 'PARTNERED' ? 'Share' : undefined} className="scale-90" />}
                 </CardTitle>
             </CardHeader>
             <CardContent className="pt-6 space-y-6">
@@ -51,28 +51,40 @@ export function SaleInfoCard({ gem }: SaleInfoCardProps) {
                         <p className="text-xs font-bold truncate">{gem.sale.buyerName || 'Private Sale'}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-1">
-                        <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest">Date</span>
-                        <p className="text-xs font-bold truncate">{formatDate(gem.sale.soldDate)}</p>
+                        <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest">Contact</span>
+                        <p className="text-xs font-bold truncate">{gem.sale.buyerContact || '-'}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 col-span-2 space-y-1">
+                        <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest">Sale Date</span>
+                        <div className="flex items-center gap-2">
+                            <Calendar className="h-3 w-3 text-primary" />
+                            <p className="text-xs font-bold">{formatDate(gem.sale.soldDate)}</p>
+                        </div>
                     </div>
                 </div>
 
-                {profit !== null && (
+                {profit.total !== null && (
                     <div className="p-1 rounded-[1.5rem] bg-slate-100/50 dark:bg-slate-800/30">
                         <div className={cn(
                             "flex items-center justify-between p-4 rounded-[1.25rem] shadow-sm",
-                            profit >= 0
-                                ? "bg-secondary text-white shadow-secondary/20"
+                            profit.total >= 0
+                                ? "bg-emerald-500 text-white shadow-emerald-500/20 shadow-lg"
                                 : "bg-destructive text-white shadow-destructive/20"
                         )}>
                             <div className="space-y-0.5">
-                                <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Net Profit</span>
+                                <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Total Profit</span>
                                 <p className="text-xl font-black tracking-tight leading-none">
-                                    {profit >= 0 ? '+' : ''}{profit.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+                                    {profit.total >= 0 ? '+' : '-'}${Math.abs(profit.total).toLocaleString()}
                                 </p>
                             </div>
-                            <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
-                                <ProfitBadge profit={profit} className="bg-transparent border-0 text-white shadow-none" showIcon={false} />
-                            </div>
+                            {gem.partnershipType === 'PARTNERED' && profit.mine !== null && (
+                                <div className="text-right space-y-0.5">
+                                    <span className="text-[9px] font-black uppercase tracking-widest opacity-60">My Share ({gem.myPercentage}%)</span>
+                                    <p className="text-sm font-black tracking-tight leading-none text-emerald-100">
+                                        ${profit.mine.toLocaleString()}
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}

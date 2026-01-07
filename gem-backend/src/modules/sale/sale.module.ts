@@ -7,5 +7,6 @@ import { JwtModule } from '@nestjs/jwt';
     imports: [JwtModule],
     controllers: [SaleController],
     providers: [SaleService],
+    exports: [SaleService],
 })
 export class SaleModule { }

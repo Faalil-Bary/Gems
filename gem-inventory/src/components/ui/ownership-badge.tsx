@@ -1,27 +1,33 @@
 import { Badge } from '@/components/ui/badge'
-import { Ownership } from '@/types/gem'
+import { AcquisitionType, PartnershipType } from '@/types/gem'
 import { cn } from '@/lib/utils'
 
 interface OwnershipBadgeProps {
-    ownership: Ownership
+    acquisitionType: AcquisitionType
+    partnershipType: PartnershipType
     className?: string
 }
 
-const ownershipConfig: Record<Ownership, { label: string; className: string }> = {
-    SELF: { label: 'Self', className: 'bg-blue-600 hover:bg-blue-700' },
-    PARTNER: { label: 'Partner', className: 'bg-purple-600 hover:bg-purple-700' },
-    CONSIGNMENT: { label: 'Consignment', className: 'bg-amber-600 hover:bg-amber-700' },
-}
+export function OwnershipBadge({ acquisitionType, partnershipType, className }: OwnershipBadgeProps) {
+    if (acquisitionType === 'CONSIGNMENT') {
+        return (
+            <Badge className={cn("bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5", className)}>
+                Consignment
+            </Badge>
+        )
+    }
 
-export function OwnershipBadge({ ownership, className }: OwnershipBadgeProps) {
-    const config = ownershipConfig[ownership]
+    if (partnershipType === 'PARTNERED') {
+        return (
+            <Badge className={cn("bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5", className)}>
+                Partnered
+            </Badge>
+        )
+    }
 
     return (
-        <Badge
-            variant="default"
-            className={cn(config.className, className)}
-        >
-            {config.label}
+        <Badge className={cn("bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5", className)}>
+            Bought
         </Badge>
     )
 }

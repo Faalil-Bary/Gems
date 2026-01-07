@@ -44,10 +44,11 @@ export declare class DashboardService {
         id: number;
         name: string;
         location: string | null;
-        code: string | null;
+        code: string;
         type: string;
         weight: number;
         color: string;
+        treatment: import(".prisma/client").$Enums.TreatmentType;
         status: import(".prisma/client").$Enums.GemStatus;
         acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
         ownerName: string | null;

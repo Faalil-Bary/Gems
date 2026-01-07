@@ -13,6 +13,7 @@ export declare class CreateSaleDto {
     buyerName: string;
     tripId?: number;
     soldDate?: string;
+    paymentReceived?: boolean;
     costs?: AdditionalCostDto[];
 }
 export {};

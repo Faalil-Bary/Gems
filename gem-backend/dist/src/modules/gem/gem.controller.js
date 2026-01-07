@@ -19,9 +19,12 @@ const create_gem_dto_1 = require("./dto/create-gem.dto");
 const update_gem_dto_1 = require("./dto/update-gem.dto");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
+const sale_service_1 = require("../sale/sale.service");
+const create_sale_dto_1 = require("../sale/dto/create-sale.dto");
 let GemController = class GemController {
-    constructor(gemService) {
+    constructor(gemService, saleService) {
         this.gemService = gemService;
+        this.saleService = saleService;
     }
     create(createGemDto, req) {
         return this.gemService.create(req.user.sub, createGemDto);
@@ -34,6 +37,9 @@ let GemController = class GemController {
     }
     update(id, updateGemDto, req) {
         return this.gemService.update(id, req.user.sub, updateGemDto);
+    }
+    sell(id, createSaleDto, req) {
+        return this.saleService.create(id, req.user.sub, createSaleDto);
     }
 };
 exports.GemController = GemController;
@@ -73,11 +79,22 @@ __decorate([
     __metadata("design:paramtypes", [Number, update_gem_dto_1.UpdateGemDto, Object]),
     __metadata("design:returntype", void 0)
 ], GemController.prototype, "update", null);
+__decorate([
+    (0, common_1.Post)(':id/sell'),
+    (0, swagger_1.ApiOperation)({ summary: 'Sell a gem' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, create_sale_dto_1.CreateSaleDto, Object]),
+    __metadata("design:returntype", void 0)
+], GemController.prototype, "sell", null);
 exports.GemController = GemController = __decorate([
     (0, swagger_1.ApiTags)('gems'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('gems'),
-    __metadata("design:paramtypes", [gem_service_1.GemService])
+    __metadata("design:paramtypes", [gem_service_1.GemService,
+        sale_service_1.SaleService])
 ], GemController);
 //# sourceMappingURL=gem.controller.js.map

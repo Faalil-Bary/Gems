@@ -16,7 +16,7 @@ interface GemCardProps {
 
 export function GemCard({ gem, className }: GemCardProps) {
     const profit = calculateProfit(gem)
-    
+
     // Helper function to safely format price
     const formatPrice = (price?: number) => {
         if (price === undefined || price === null) return '0';
@@ -37,20 +37,22 @@ export function GemCard({ gem, className }: GemCardProps) {
                         ) : (
                             <div className={cn(
                                 "h-full w-full flex items-center justify-center bg-gradient-to-br",
-                                gem.status === 'SOLD' || gem.status === 'PAID'
+                                gem.status === 'SOLD'
                                     ? "from-emerald-500/20 to-emerald-500/5"
                                     : "from-primary/20 to-primary/5"
                             )}>
                                 <GemIcon className={cn(
                                     "h-8 w-8 stroke-[1]",
-                                    gem.status === 'SOLD' || gem.status === 'PAID'
+                                    gem.status === 'SOLD'
                                         ? "text-emerald-600/30"
                                         : "text-primary/30"
                                 )} />
                             </div>
                         )}
-                        <div className="absolute bottom-2 left-2 flex gap-1">
-                            <div className="h-1.5 w-1.5 rounded-full bg-white/60" />
+                        <div className="absolute top-1 left-1 bg-black/40 backdrop-blur-md px-1.5 py-0.5 rounded-full">
+                            <span className="text-[8px] font-bold text-white uppercase tracking-wider">
+                                {gem.code}
+                            </span>
                         </div>
                     </div>
 
@@ -65,23 +67,34 @@ export function GemCard({ gem, className }: GemCardProps) {
                                     {gem.weight}ct
                                 </p>
                             </div>
-                            <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">
-                                {gem.code || `#${gem.id.slice(0, 4)}`} · {gem.type || 'Varietal'}
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <span>{gem.type}</span>
+                                <span className="w-1 h-1 rounded-full bg-slate-300" />
+                                <span>{gem.treatment === 'HEATED' ? 'Heated' : 'Natural'}</span>
                             </p>
                         </div>
 
                         <div className="flex items-end justify-between">
                             <div className="flex flex-col">
                                 <span className="text-[9px] font-black uppercase text-muted-foreground/40 tracking-wider">
-                                    {gem.status === 'SOLD' || gem.status === 'PAID' ? 'Sold Price' : 'Purchase'}
+                                    {gem.status === 'SOLD' ? 'Sold Price' : 'Price'}
                                 </span>
                                 <span className="text-sm font-black text-slate-900 dark:text-slate-100">
-                                    ${formatPrice(gem.status === 'SOLD' || gem.status === 'PAID' ? gem.sale?.soldPrice : gem.purchasePrice)}
+                                    ${formatPrice(gem.status === 'SOLD' ? gem.sale?.soldPrice : gem.purchasePrice)}
                                 </span>
                             </div>
                             <div className="flex flex-col items-end gap-1.5">
-                                <StatusBadge status={gem.status} className="scale-90 origin-right" />
-                                {profit !== null && <ProfitBadge profit={profit} className="scale-75 origin-right -mb-1" />}
+                                <div className="flex gap-1">
+                                    <OwnershipBadge acquisitionType={gem.acquisitionType} partnershipType={gem.partnershipType} className="scale-90 origin-right" />
+                                    <StatusBadge status={gem.status} className="scale-90 origin-right" />
+                                </div>
+                                {profit.total !== null && (
+                                    <div className="flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                                        <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">
+                                            Profit: ${formatPrice(profit.total)}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>

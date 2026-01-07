@@ -31,13 +31,19 @@ enum PartnershipType {
   PARTNERED
 }
 
+enum TreatmentType {
+  NATURAL
+  HEATED
+}
+
 model Gem {
   id               Int             @id @default(autoincrement())
   name             String
-  code             String?
+  code             String          @unique
   type             String
   weight           Float
   color            String
+  treatment        TreatmentType   @default(NATURAL)
   status           GemStatus       @default(AVAILABLE)
   
   // Ownership & Partnership

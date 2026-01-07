@@ -44,4 +44,13 @@ export class GemService {
             data,
         });
     }
+
+    async remove(id: number, userId: number) {
+        // First check if gem exists and belongs to user
+        const gem = await this.findOne(id, userId);
+        // Delete the gem (cascade will handle related records)
+        return this.prisma.gem.delete({
+            where: { id },
+        });
+    }
 }

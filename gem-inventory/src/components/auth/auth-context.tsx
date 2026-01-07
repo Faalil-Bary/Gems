@@ -19,25 +19,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         // Check local storage for existing auth state
-        const auth = localStorage.getItem('gem_inventory_auth')
-        if (auth === 'true') {
+        const token = localStorage.getItem('gem_inventory_token')
+        if (token) {
             setIsAuthenticated(true)
         }
         setIsLoading(false)
     }, [])
 
-    const login = (username: string) => {
-        // Mock login logic - accept any username for now
-        localStorage.setItem('gem_inventory_auth', 'true')
+    const login = (token: string) => {
+        localStorage.setItem('gem_inventory_token', token)
         setIsAuthenticated(true)
         router.push('/')
     }
 
     const logout = () => {
-        localStorage.removeItem('gem_inventory_auth')
+        localStorage.removeItem('gem_inventory_token')
         setIsAuthenticated(false)
         router.push('/login')
     }
+
 
     return (
         <AuthContext.Provider value={{ isAuthenticated, login, logout, isLoading }}>

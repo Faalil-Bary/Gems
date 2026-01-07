@@ -1,88 +1,99 @@
-export type Ownership = 'SELF' | 'PARTNER' | 'CONSIGNMENT'
-export type GemStatus = 'AVAILABLE' | 'CONSIGNMENT' | 'SOLD' | 'PAID'
+export type GemStatus = 'AVAILABLE' | 'SOLD' | 'PENDING_PAYMENT'
 export type PaymentStatus = 'PAID' | 'PARTIAL' | 'UNPAID'
 export type CostType = 'CERTIFICATE' | 'TRAVEL' | 'OTHER'
+export type AcquisitionType = 'BOUGHT' | 'CONSIGNMENT'
+export type PartnershipType = 'NONE' | 'PARTNERED'
+export type TreatmentType = 'NATURAL' | 'HEATED'
 
 export interface Payment {
-    id: string
+    id: number
     amount: number
     paymentDate: string
 }
 
 export interface AdditionalCost {
+    id: number
     type: CostType
     amount: number
     notes?: string
 }
 
 export interface Trip {
-    id: string
+    id: number
     name: string
     startDate?: string
     endDate?: string
 }
 
 export interface Sale {
+    id: number
     soldPrice: number
     soldDate: string
     buyerName?: string
     buyerContact?: string
     paymentStatus: PaymentStatus
     payments?: Payment[]
-    additionalCosts?: AdditionalCost[]
-    tripId?: string
-    notes?: string
+    costs?: AdditionalCost[]
+    tripId?: number
 }
 
 export interface Gem {
-    id: string
+    id: number
     name: string
-    code?: string
-    type?: string
-    weight?: number
-    color?: string
-    ownership: Ownership
+    code: string
+    type: string
+    weight: number
+    color: string
+    treatment: TreatmentType
     status: GemStatus
-    purchasePrice?: number
-    purchaseDate?: string
+
+    // Ownership & Partnership
+    acquisitionType: AcquisitionType
+    ownerName?: string
+    partnershipType: PartnershipType
+    myPercentage: number
+
+    purchasePrice: number
+    purchaseDate: string
     description?: string
     images?: string[]
     certificateImage?: string
     certificateCost?: number
     sale?: Sale
     location?: string
+    userId: number
     createdAt: string
 }
 
 export interface GemFormData {
     name: string
-    type?: string
-    weight?: number
-    color?: string
+    code: string
+    type: string
+    weight: number
+    color: string
+    treatment: TreatmentType
+    acquisitionType: AcquisitionType
+    ownerName?: string
+    partnershipType: PartnershipType
+    myPercentage: number
+    purchasePrice: number
+    purchaseDate: string
     description?: string
-    ownership: Ownership
-    purchasePrice?: number
-    purchaseDate?: string
-}
-
-export interface SaleFormData {
-    soldPrice: number
-    soldDate: string
-    buyerName?: string
-    buyerContact?: string
-    tripId?: string
-    notes?: string
 }
 
 // Helper to calculate profit
-export function calculateProfit(gem: Gem): number | null {
-    if (gem.status !== 'SOLD' || !gem.sale?.soldPrice || !gem.purchasePrice) {
-        return null
+export function calculateProfit(gem: Gem): { total: number | null, mine: number | null } {
+    if (gem.status === 'AVAILABLE' || !gem.purchasePrice) {
+        return { total: null, mine: null }
     }
 
-    const totalAdditionalCosts = gem.sale.additionalCosts?.reduce((sum, cost) => sum + cost.amount, 0) || 0
+    const soldPrice = gem.sale?.soldPrice || 0
+    const totalAdditionalCosts = gem.sale?.costs?.reduce((sum, cost) => sum + cost.amount, 0) || 0
 
-    return gem.sale.soldPrice - gem.purchasePrice - totalAdditionalCosts
+    const totalProfit = soldPrice - gem.purchasePrice - totalAdditionalCosts
+    const myProfit = totalProfit * (gem.myPercentage / 100)
+
+    return { total: totalProfit, mine: myProfit }
 }
 
 // Helper to calculate total paid amount
@@ -93,6 +104,6 @@ export function calculateTotalPaid(gem: Gem): number {
 
 // Helper to calculate pending amount
 export function calculatePendingAmount(gem: Gem): number {
-    if (gem.status !== 'SOLD' || !gem.sale) return 0
+    if (!gem.sale) return 0
     return gem.sale.soldPrice - calculateTotalPaid(gem)
 }

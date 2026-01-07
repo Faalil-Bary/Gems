@@ -10,19 +10,15 @@ interface StatusBadgeProps {
 const statusConfig: Record<GemStatus, { label: string; className: string }> = {
     AVAILABLE: {
         label: 'In Hand',
-        className: 'bg-secondary text-white ring-secondary/20 shadow-secondary/10'
-    },
-    CONSIGNMENT: {
-        label: 'Consignment',
-        className: 'bg-primary text-white ring-primary/20 shadow-primary/10'
+        className: 'bg-primary text-primary-foreground ring-primary/20 shadow-primary/10'
     },
     SOLD: {
-        label: 'Sold (Pending)',
-        className: 'bg-accent text-accent-foreground ring-accent/20 shadow-accent/10'
+        label: 'Sold',
+        className: 'bg-emerald-600 text-white ring-emerald-600/20 shadow-emerald-600/10'
     },
-    PAID: {
-        label: 'Fully Paid',
-        className: 'bg-slate-900 text-white ring-slate-900/20 shadow-slate-900/10'
+    PENDING_PAYMENT: {
+        label: 'Payment Pending',
+        className: 'bg-amber-500 text-white ring-amber-500/20 shadow-amber-500/10'
     },
 }
 

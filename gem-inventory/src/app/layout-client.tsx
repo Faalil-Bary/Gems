@@ -28,7 +28,7 @@ export function ClientLayout({ children, fontClasses }: ClientLayoutProps) {
             <AuthGuard>
               <SidebarNav />
               <div className="flex flex-col min-h-screen md:pl-64">
-                <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+                <main className="flex-1 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-0">
                   {children}
                 </main>
               </div>

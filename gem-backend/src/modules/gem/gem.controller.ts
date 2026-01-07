@@ -1,16 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, UseGuards, ParseIntPipe, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Request } from '@nestjs/common';
 import { GemService } from './gem.service';
 import { CreateGemDto } from './dto/create-gem.dto';
 import { UpdateGemDto } from './dto/update-gem.dto';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { SaleService } from '../sale/sale.service';
+import { CreateSaleDto } from '../sale/dto/create-sale.dto';
 
 @ApiTags('gems')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('gems')
 export class GemController {
-    constructor(private readonly gemService: GemService) { }
+    constructor(
+        private readonly gemService: GemService,
+        private readonly saleService: SaleService
+    ) { }
 
     @Post()
     @ApiOperation({ summary: 'Create a new gem' })
@@ -38,5 +43,24 @@ export class GemController {
         @Request() req: any
     ) {
         return this.gemService.update(id, req.user.sub, updateGemDto);
+    }
+
+    @Post(':id/sell')
+    @ApiOperation({ summary: 'Sell a gem' })
+    sell(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() createSaleDto: CreateSaleDto,
+        @Request() req: any
+    ) {
+        return this.saleService.create(id, req.user.sub, createSaleDto);
+    }
+
+    @Delete(':id')
+    @ApiOperation({ summary: 'Delete a gem' })
+    remove(
+        @Param('id', ParseIntPipe) id: number,
+        @Request() req: any
+    ) {
+        return this.gemService.remove(id, req.user.sub);
     }
 }

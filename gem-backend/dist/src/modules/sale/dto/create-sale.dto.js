@@ -63,6 +63,11 @@ __decorate([
     __metadata("design:type", String)
 ], CreateSaleDto.prototype, "soldDate", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], CreateSaleDto.prototype, "paymentReceived", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ type: [AdditionalCostDto], required: false }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),

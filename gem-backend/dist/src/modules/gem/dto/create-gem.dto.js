@@ -31,8 +31,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateGemDto.prototype, "name", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ required: false }),
-    (0, class_validator_1.IsOptional)(),
+    (0, swagger_1.ApiProperty)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateGemDto.prototype, "code", void 0);
@@ -51,6 +50,11 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateGemDto.prototype, "color", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ enum: ['NATURAL', 'HEATED'] }),
+    (0, class_validator_1.IsEnum)(['NATURAL', 'HEATED']),
+    __metadata("design:type", String)
+], CreateGemDto.prototype, "treatment", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     (0, class_validator_1.IsOptional)(),

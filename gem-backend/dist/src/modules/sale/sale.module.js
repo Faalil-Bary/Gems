@@ -19,6 +19,7 @@ exports.SaleModule = SaleModule = __decorate([
         imports: [jwt_1.JwtModule],
         controllers: [sale_controller_1.SaleController],
         providers: [sale_service_1.SaleService],
+        exports: [sale_service_1.SaleService],
     })
 ], SaleModule);
 //# sourceMappingURL=sale.module.js.map

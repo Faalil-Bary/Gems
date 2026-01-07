@@ -11,12 +11,13 @@ const common_1 = require("@nestjs/common");
 const gem_service_1 = require("./gem.service");
 const gem_controller_1 = require("./gem.controller");
 const jwt_1 = require("@nestjs/jwt");
+const sale_module_1 = require("../sale/sale.module");
 let GemModule = class GemModule {
 };
 exports.GemModule = GemModule;
 exports.GemModule = GemModule = __decorate([
     (0, common_1.Module)({
-        imports: [jwt_1.JwtModule],
+        imports: [jwt_1.JwtModule, sale_module_1.SaleModule],
         controllers: [gem_controller_1.GemController],
         providers: [gem_service_1.GemService],
     })

@@ -55,21 +55,23 @@ export function PaymentModal({ gem, open, onOpenChange, onSuccess }: PaymentModa
 
     const onSubmit = async (data: PaymentFormValues) => {
         try {
-            const response = await fetch(`/api/gems/${gem.id}/payments`, {
+            // Use the centralized API client with correct backend endpoint
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/payments/${gem.sale?.id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${typeof window !== 'undefined' ? localStorage.getItem('gem_inventory_token') : ''}`,
                 },
                 body: JSON.stringify({
                     amount: parseFloat(data.amount),
                     paymentDate: data.paymentDate,
                 }),
             })
-            
+
             if (!response.ok) {
                 throw new Error('Failed to record payment')
             }
-            
+
             onOpenChange(false)
             form.reset()
             onSuccess?.()
@@ -122,7 +124,7 @@ export function PaymentModal({ gem, open, onOpenChange, onSuccess }: PaymentModa
                                                 <Input
                                                     type="number"
                                                     step="0.01"
-                                                    className="h-16 rounded-[1.5rem] border-slate-100 bg-white dark:bg-slate-900 pl-12 pr-5 text-xl font-black shadow-sm"
+                                                    className="h-14 rounded-2xl border-slate-100 bg-white dark:bg-slate-900 pl-12 pr-5 text-lg font-black shadow-sm"
                                                     {...field}
                                                 />
                                             </div>
@@ -143,7 +145,7 @@ export function PaymentModal({ gem, open, onOpenChange, onSuccess }: PaymentModa
                                                 <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40" />
                                                 <Input
                                                     type="date"
-                                                    className="h-14 rounded-2xl border-slate-100 bg-white dark:bg-slate-900 pl-12 pr-5 font-bold shadow-sm"
+                                                    className="h-13 rounded-2xl border-slate-100 bg-white dark:bg-slate-900 pl-12 pr-5 font-bold shadow-sm"
                                                     {...field}
                                                 />
                                             </div>
@@ -154,7 +156,7 @@ export function PaymentModal({ gem, open, onOpenChange, onSuccess }: PaymentModa
                             />
 
                             <div className="pt-6 flex flex-col gap-3">
-                                <PrimaryButton type="submit" className="h-16 rounded-[2rem] bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-black uppercase tracking-widest shadow-xl">
+                                <PrimaryButton type="submit" className="h-14 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-black uppercase tracking-widest shadow-xl">
                                     Finalize Transaction
                                 </PrimaryButton>
                                 <DrawerClose asChild>

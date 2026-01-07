@@ -1,4 +1,4 @@
-import { PrismaClient, GemStatus, PaymentStatus, CostType } from '@prisma/client'
+import { PrismaClient, GemStatus, PaymentStatus, CostType, TreatmentType } from '@prisma/client'
 import * as bcrypt from 'bcrypt'
 
 const prisma = new PrismaClient()

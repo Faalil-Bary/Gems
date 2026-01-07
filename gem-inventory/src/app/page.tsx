@@ -62,182 +62,132 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full pb-32">
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md pb-2">
-        <PageHeader title="Command Center" />
-        <MonthSelector />
+    <div className="flex flex-col min-h-screen bg-background">
+      <div className="sticky top-0 z-20 bg-background/90 backdrop-blur-md border-b border-border/50">
+        <div className="max-w-7xl mx-auto w-full px-4 md:px-8">
+          <PageHeader title="Intelligence Hub" />
+          <MonthSelector />
+        </div>
       </div>
 
-      <div className="px-4 py-2">
+      <div className="max-w-7xl mx-auto w-full px-4 md:px-8 py-6">
         <ActiveFilterChips />
       </div>
 
-      <div className="flex-1 space-y-8">
-        {/* KPI Stats - Responsive Layout */}
-        <div className="w-full px-4">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 md:px-8 space-y-12 pb-24 md:pb-12">
+        {/* KPI Stats Section */}
+        <section>
           {loading ? (
-            <div className="flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-32 bg-slate-100 animate-pulse rounded-[2rem] sm:rounded-xl" />
+                <div key={i} className="h-32 bg-muted/50 animate-pulse rounded-2xl" />
               ))}
             </div>
           ) : (
-            <>
-              {/* Mobile View - Horizontal Scroll */}
-              <div className="flex overflow-x-auto gap-4 no-scrollbar snap-x snap-mandatory sm:hidden">
-                <KPIStatCard
-                  title="Available"
-                  value={stats?.gemsInHand || 0}
-                  icon={Package}
-                  gradient="blue"
-                  subValue="In Stock Items"
-                  className="flex-shrink-0 w-[80%] snap-center"
-                />
-                <KPIStatCard
-                  title="Revenue"
-                  value={formatCurrency(stats?.totalRevenue)}
-                  icon={DollarSign}
-                  gradient="amber"
-                  subValue="Total Sales"
-                  className="flex-shrink-0 w-[80%] snap-center"
-                />
-                <KPIStatCard
-                  title="Profit"
-                  value={formatCurrency(stats?.totalProfit)}
-                  icon={TrendingUp}
-                  gradient={(stats?.totalProfit || 0) >= 0 ? 'green' : 'rose'}
-                  subValue="Net Monthly Earnings"
-                  className="flex-shrink-0 w-[80%] snap-center"
-                />
-                <KPIStatCard
-                  title="Outstanding"
-                  value={formatCurrency(stats?.pendingPayments)}
-                  icon={Wallet}
-                  gradient="slate"
-                  subValue="Unpaid Receivables"
-                  className="flex-shrink-0 w-[80%] snap-center"
-                />
-              </div>
-              
-              {/* Tablet/Desktop View - Grid Layout */}
-              <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <KPIStatCard
-                  title="Available"
-                  value={stats?.gemsInHand || 0}
-                  icon={Package}
-                  gradient="blue"
-                  subValue="In Stock Items"
-                  className="sm:rounded-xl lg:h-28"
-                />
-                <KPIStatCard
-                  title="Revenue"
-                  value={formatCurrency(stats?.totalRevenue)}
-                  icon={DollarSign}
-                  gradient="amber"
-                  subValue="Total Sales"
-                  className="sm:rounded-xl lg:h-28"
-                />
-                <KPIStatCard
-                  title="Profit"
-                  value={formatCurrency(stats?.totalProfit)}
-                  icon={TrendingUp}
-                  gradient={(stats?.totalProfit || 0) >= 0 ? 'green' : 'rose'}
-                  subValue="Net Monthly Earnings"
-                  className="sm:rounded-xl lg:h-28"
-                />
-                <KPIStatCard
-                  title="Outstanding"
-                  value={formatCurrency(stats?.pendingPayments)}
-                  icon={Wallet}
-                  gradient="slate"
-                  subValue="Unpaid Receivables"
-                  className="sm:rounded-xl lg:h-28"
-                />
-              </div>
-            </>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <KPIStatCard
+                title="Available"
+                value={stats?.gemsInHand || 0}
+                icon={Package}
+                gradient="blue"
+                subValue="In Stock Items"
+                className="rounded-2xl"
+              />
+              <KPIStatCard
+                title="Revenue"
+                value={formatCurrency(stats?.totalRevenue)}
+                icon={DollarSign}
+                gradient="blue"
+                subValue="Total Sales"
+                className="rounded-2xl"
+              />
+              <KPIStatCard
+                title="Profit"
+                value={formatCurrency(stats?.totalProfit)}
+                icon={TrendingUp}
+                gradient={(stats?.totalProfit || 0) >= 0 ? 'emerald' : 'rose'}
+                subValue="Net Monthly Earnings"
+                className="rounded-2xl"
+              />
+              <KPIStatCard
+                title="Outstanding"
+                value={formatCurrency(stats?.pendingPayments)}
+                icon={Wallet}
+                gradient="slate"
+                subValue="Unpaid Receivables"
+                className="rounded-2xl"
+              />
+            </div>
           )}
-          
-          {/* Scroll Indicator - Mobile Only */}
-          <div className="flex justify-center gap-1 mt-4 sm:hidden">
-            <div className="h-1 w-8 rounded-full bg-primary/20" />
-            <div className="h-1 w-2 rounded-full bg-primary/10" />
-            <div className="h-1 w-2 rounded-full bg-primary/10" />
-          </div>
-        </div>
+        </section>
 
         {/* Business Overview Section */}
-        <div className="px-4 space-y-6">
+        <section className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-1.5 rounded-full bg-primary" />
+              <h2 className="text-sm font-bold uppercase tracking-widest text-foreground">Recent Activity</h2>
+            </div>
+            <Link href="/gems" className="text-xs font-bold text-primary hover:underline">View All Inventory</Link>
+          </div>
+
           {loading ? (
-            <div className="space-y-4 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0 lg:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="h-24 bg-slate-50 animate-pulse rounded-[2rem] sm:rounded-xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-32 bg-muted/30 animate-pulse rounded-2xl" />
               ))}
             </div>
           ) : recentSales.length > 0 ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-1 rounded-full bg-primary" />
-                  <h2 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">Recent Sales</h2>
-                </div>
-                <Link href="/gems" className="text-[10px] font-black uppercase text-primary tracking-widest">View All</Link>
-              </div>
-              
-              {/* Responsive Grid Layout */}
-              <div className="space-y-3 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0 lg:grid-cols-3">
-                {recentSales.map((gem: any) => {
-                  const profit = calculateProfit(gem as any)
-                  return (
-                    <Link
-                      key={gem.id}
-                      href={`/gems/${gem.id}`}
-                      className="group block p-4 rounded-[2rem] bg-white border border-slate-50 shadow-[0_4px_20px_rgba(0,0,0,0.02)] active:scale-[0.98] transition-all dark:bg-slate-900 dark:border-slate-800 sm:rounded-xl lg:hover:shadow-lg lg:hover:scale-[1.02] lg:active:scale-[0.98]"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-extrabold text-slate-900 dark:text-slate-50 truncate tracking-tight">{gem.name}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase opacity-60">
-                              {gem.sale && formatDate(gem.sale.soldDate)}
-                            </p>
-                            <span className="h-1 w-1 rounded-full bg-slate-200" />
-                            <p className="text-[10px] font-black text-primary">
-                              ${gem.sale?.soldPrice.toLocaleString()}
-                            </p>
-                          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {recentSales.map((gem: any) => {
+                const profit = calculateProfit(gem as any)
+                return (
+                  <Link
+                    key={gem.id}
+                    href={`/gems/${gem.id}`}
+                    className="group block p-6 rounded-2xl bg-card border border-border/50 shadow-sm hover:shadow-md hover:border-primary/20 transition-all active:scale-[0.99]"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-foreground truncate text-lg tracking-tight">{gem.name}</p>
+                        <div className="flex items-center gap-2 mt-2">
+                          <p className="text-xs font-medium text-muted-foreground uppercase">
+                            {gem.sale && formatDate(gem.sale.soldDate)}
+                          </p>
+                          <span className="h-1 w-1 rounded-full bg-border" />
+                          <p className="text-sm font-bold text-primary">
+                            ${gem.sale?.soldPrice.toLocaleString()}
+                          </p>
                         </div>
-                        {profit !== null && (
-                          <div className="flex flex-col items-end gap-1">
-                            <ProfitBadge profit={profit} className="px-3 py-1 rounded-xl text-[10px] font-black" />
-                            <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest px-1">Net Profit</span>
-                          </div>
-                        )}
                       </div>
-                    </Link>
-                  )
-                })}
-              </div>
+                      {profit.mine !== null && (
+                        <div className="flex flex-col items-end gap-1.5">
+                          <ProfitBadge profit={profit.mine} className="px-3 py-1 rounded-lg text-[10px] font-bold" />
+                          <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">My Share</span>
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           ) : (
-            <div className="py-12 flex flex-col items-center justify-center text-center bg-slate-50/50 rounded-[2.5rem] border-2 border-dashed border-slate-100 dark:bg-slate-900/40 dark:border-slate-800 sm:rounded-xl">
-              <div className="h-12 w-12 rounded-2xl bg-white flex items-center justify-center shadow-sm mb-4 dark:bg-slate-800">
-                <Clock className="h-6 w-6 text-muted-foreground/40" />
+            <div className="py-20 flex flex-col items-center justify-center text-center bg-muted/20 rounded-3xl border-2 border-dashed border-border/50">
+              <div className="h-16 w-16 rounded-2xl bg-background flex items-center justify-center shadow-sm mb-4 border border-border">
+                <Clock className="h-8 w-8 text-muted-foreground/30" />
               </div>
-              <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">No recent activity</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">No recent transactions to display</p>
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      </main>
 
-      {/* Modern Sticky Bottom CTA */}
-      <div className="fixed bottom-24 left-0 right-0 px-6 z-30 pointer-events-none">
-        <Link href="/gems/new" className="pointer-events-auto">
-          <PrimaryButton className="w-full h-16 rounded-2xl shadow-2xl shadow-primary/30 flex items-center justify-center gap-3 bg-primary text-white hover:bg-primary/95 transition-all active:scale-95 group">
-            <div className="h-8 w-8 rounded-xl bg-white/20 flex items-center justify-center group-hover:rotate-90 transition-transform duration-500">
-              <PlusCircle className="h-5 w-5" />
-            </div>
-            <span className="text-sm font-black uppercase tracking-[0.2em]">Add New Gem</span>
-          </PrimaryButton>
+      {/* Floating Action Button - Mobile & Tablet Only */}
+      <div className="lg:hidden fixed bottom-[calc(5rem+safe-bottom)] right-6 z-40">
+        <Link href="/gems/new">
+          <button className="h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all group">
+            <PlusCircle className="h-8 w-8 group-hover:rotate-90 transition-transform duration-500" />
+          </button>
         </Link>
       </div>
     </div>

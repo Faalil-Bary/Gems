@@ -29,11 +29,19 @@ export class SaleService {
                     costs: {
                         create: createSaleDto.costs || [],
                     },
+                    paymentStatus: createSaleDto.paymentReceived ? 'PAID' : 'UNPAID',
+                    payments: createSaleDto.paymentReceived ? {
+                        create: {
+                            amount: createSaleDto.soldPrice,
+                            paymentDate: createSaleDto.soldDate ? new Date(createSaleDto.soldDate) : new Date(),
+                        }
+                    } : undefined,
                 },
                 include: {
                     gem: true,
                     costs: true,
                     trip: true,
+                    payments: true,
                 },
             });
 

@@ -1,4 +1,4 @@
-import { IsNumber, IsPositive } from 'class-validator';
+import { IsNumber, IsPositive, IsString, IsOptional } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreatePaymentDto {
@@ -6,4 +6,9 @@ export class CreatePaymentDto {
     @IsNumber()
     @IsPositive()
     amount!: number;
+
+    @ApiProperty({ required: false })
+    @IsOptional()
+    @IsString()
+    paymentDate?: string;
 }

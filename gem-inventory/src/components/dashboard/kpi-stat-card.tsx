@@ -6,7 +6,7 @@ interface KPIStatCardProps {
     value: string | number
     icon: LucideIcon
     subValue?: string
-    gradient?: 'blue' | 'green' | 'purple' | 'amber' | 'rose' | 'slate'
+    gradient?: 'blue' | 'green' | 'purple' | 'amber' | 'rose' | 'slate' | 'emerald'
     className?: string
 }
 
@@ -17,6 +17,7 @@ const gradientClasses = {
     amber: 'from-accent/20 via-accent/10 to-transparent border-accent/20 bg-accent/5 dark:border-accent/30',
     rose: 'from-rose-500/10 via-rose-500/5 to-transparent border-rose-200/30 bg-rose-500/5 dark:border-rose-800/20',
     slate: 'from-slate-500/10 via-slate-500/5 to-transparent border-slate-200/30 bg-slate-500/5 dark:border-slate-800/20',
+    emerald: 'from-emerald-500/10 via-emerald-500/5 to-transparent border-emerald-200/30 bg-emerald-500/5 dark:border-emerald-800/20',
 }
 
 const iconClasses = {
@@ -26,6 +27,7 @@ const iconClasses = {
     amber: 'bg-accent/20 text-accent-foreground dark:bg-accent/30 dark:text-accent',
     rose: 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400',
     slate: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+    emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400',
 }
 
 export function KPIStatCard({

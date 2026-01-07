@@ -1,13 +1,15 @@
 'use client'
 
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { LogIn, User, Lock } from 'lucide-react'
+import { LogIn, User, Lock, Loader2 } from 'lucide-react'
 import { useAuth } from './auth-context'
 import { PrimaryButton } from '@/components/ui/primary-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { api } from '@/lib/api'
 
 const loginSchema = z.object({
     username: z.string().min(1, 'Username is required'),
@@ -18,6 +20,9 @@ type LoginValues = z.infer<typeof loginSchema>
 
 export function LoginForm() {
     const { login } = useAuth()
+    const [loginError, setLoginError] = useState<string | null>(null)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+
     const { register, handleSubmit, formState: { errors } } = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
         defaultValues: {
@@ -26,13 +31,28 @@ export function LoginForm() {
         },
     })
 
-    const onSubmit = (data: LoginValues) => {
-        login(data.username)
+    const onSubmit = async (data: LoginValues) => {
+        try {
+            setLoginError(null)
+            setIsSubmitting(true)
+            const response = await api.auth.login(data)
+            login(response.access_token)
+        } catch (err: any) {
+            setLoginError(err.message || 'Invalid credentials. Please try again.')
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 w-full max-w-sm p-2">
             <div className="space-y-6">
+                {loginError && (
+                    <div className="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 text-xs font-bold animate-in fade-in slide-in-from-top-2">
+                        {loginError}
+                    </div>
+                )}
+
                 <div className="space-y-2.5">
                     <Label htmlFor="username" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
                         Business Username
@@ -42,6 +62,7 @@ export function LoginForm() {
                         <Input
                             id="username"
                             placeholder="Enter username"
+                            autoComplete="username"
                             className="pl-12 h-14 rounded-2xl bg-white border-slate-100 shadow-sm focus:border-emerald-500/30 focus:bg-white dark:bg-slate-900/50 dark:border-slate-800 transition-all font-bold"
                             {...register('username')}
                         />
@@ -61,6 +82,7 @@ export function LoginForm() {
                             id="password"
                             type="password"
                             placeholder="••••••••"
+                            autoComplete="current-password"
                             className="pl-12 h-14 rounded-2xl bg-white border-slate-100 shadow-sm focus:border-emerald-500/30 focus:bg-white dark:bg-slate-900/50 dark:border-slate-800 transition-all font-bold"
                             {...register('password')}
                         />
@@ -72,9 +94,13 @@ export function LoginForm() {
             </div>
 
             <div className="pt-2">
-                <PrimaryButton type="submit" className="h-16 text-lg">
-                    <LogIn className="h-5 w-5 mr-3 stroke-[2.5]" />
-                    Authenticate
+                <PrimaryButton type="submit" className="h-16 text-lg" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                        <Loader2 className="h-5 w-5 animate-spin mr-3" />
+                    ) : (
+                        <LogIn className="h-5 w-5 mr-3 stroke-[2.5]" />
+                    )}
+                    {isSubmitting ? 'Authenticating...' : 'Authenticate'}
                 </PrimaryButton>
             </div>
 

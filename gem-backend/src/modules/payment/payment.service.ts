@@ -20,6 +20,9 @@ export class PaymentService {
                 data: {
                     saleId,
                     amount: createPaymentDto.amount,
+                    paymentDate: createPaymentDto.paymentDate
+                        ? new Date(createPaymentDto.paymentDate)
+                        : new Date(),
                 },
             });
 

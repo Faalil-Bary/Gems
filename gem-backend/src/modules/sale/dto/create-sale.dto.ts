@@ -42,6 +42,10 @@ export class CreateSaleDto {
     @IsString()
     soldDate?: string;
 
+    @ApiProperty({ required: false })
+    @IsOptional()
+    paymentReceived?: boolean;
+
     @ApiProperty({ type: [AdditionalCostDto], required: false })
     @IsOptional()
     @IsArray()

@@ -66,7 +66,7 @@ export default function PaymentsPage() {
     }
 
     return (
-        <div className="flex flex-col min-h-full pb-32 bg-slate-50 dark:bg-slate-950">
+        <div className="flex flex-col min-h-full pb-12 bg-slate-50 dark:bg-slate-950">
             <PageHeader title="Payments Tracking" />
 
             <div className="p-6 space-y-10 max-w-lg mx-auto w-full">

@@ -16,10 +16,9 @@ export class CreateGemDto {
     @IsString()
     name!: string;
 
-    @ApiProperty({ required: false })
-    @IsOptional()
+    @ApiProperty()
     @IsString()
-    code?: string;
+    code!: string;
 
     @ApiProperty()
     @IsString()
@@ -32,6 +31,10 @@ export class CreateGemDto {
     @ApiProperty()
     @IsString()
     color!: string;
+
+    @ApiProperty({ enum: ['NATURAL', 'HEATED'] })
+    @IsEnum(['NATURAL', 'HEATED'])
+    treatment!: 'NATURAL' | 'HEATED';
 
     @ApiProperty({ required: false })
     @IsOptional()

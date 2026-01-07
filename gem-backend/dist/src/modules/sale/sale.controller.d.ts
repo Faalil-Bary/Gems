@@ -17,10 +17,11 @@ export declare class SaleController {
             id: number;
             name: string;
             location: string | null;
-            code: string | null;
+            code: string;
             type: string;
             weight: number;
             color: string;
+            treatment: import(".prisma/client").$Enums.TreatmentType;
             status: import(".prisma/client").$Enums.GemStatus;
             acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
             ownerName: string | null;
@@ -34,6 +35,13 @@ export declare class SaleController {
             certificateCost: number | null;
             userId: number;
         };
+        payments: {
+            createdAt: Date;
+            id: number;
+            amount: number;
+            paymentDate: Date;
+            saleId: number;
+        }[];
         costs: {
             createdAt: Date;
             id: number;
@@ -71,10 +79,11 @@ export declare class SaleController {
             id: number;
             name: string;
             location: string | null;
-            code: string | null;
+            code: string;
             type: string;
             weight: number;
             color: string;
+            treatment: import(".prisma/client").$Enums.TreatmentType;
             status: import(".prisma/client").$Enums.GemStatus;
             acquisitionType: import(".prisma/client").$Enums.AcquisitionType;
             ownerName: string | null;

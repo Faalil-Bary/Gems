@@ -8,10 +8,11 @@ export declare enum PartnershipType {
 }
 export declare class CreateGemDto {
     name: string;
-    code?: string;
+    code: string;
     type: string;
     weight: number;
     color: string;
+    treatment: 'NATURAL' | 'HEATED';
     description?: string;
     purchasePrice: number;
     purchaseDate: string;

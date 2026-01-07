@@ -8,9 +8,12 @@ import { useAuth } from '@/components/auth/auth-context'
 interface PageHeaderProps {
     title: string
     showBack?: boolean
+    action?: React.ReactNode
 }
 
-export function PageHeader({ title, showBack = false }: PageHeaderProps) {
+
+export function PageHeader({ title, showBack = false, action }: PageHeaderProps) {
+
     const router = useRouter()
     const { logout } = useAuth()
 
@@ -34,6 +37,7 @@ export function PageHeader({ title, showBack = false }: PageHeaderProps) {
             </div>
 
             <div className="flex items-center gap-3">
+                {action}
                 <button
                     onClick={logout}
                     className="md:hidden p-3 rounded-2xl bg-slate-50 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all active:scale-95 dark:bg-slate-900"
@@ -42,6 +46,7 @@ export function PageHeader({ title, showBack = false }: PageHeaderProps) {
                     <LogOut className="h-5 w-5" />
                 </button>
             </div>
+
         </header>
     )
 }

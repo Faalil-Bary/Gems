@@ -26,7 +26,8 @@ import {
     User,
     MapPin,
     CreditCard,
-    ArrowRight
+    ArrowRight,
+    Trash2
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -38,6 +39,7 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
     const { id } = use(params)
     const router = useRouter()
     const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const [gem, setGem] = useState<any>(null)
     const [trips, setTrips] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
@@ -80,6 +82,17 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
         router.refresh()
     }
 
+    const handleDelete = async () => {
+        try {
+            await api.gems.delete(id)
+            router.push('/gems')
+            router.refresh()
+        } catch (error) {
+            console.error('Failed to delete gem:', error)
+            alert('Failed to delete gem. Please try again.')
+        }
+    }
+
     if (loading) return (
         <div className="flex flex-col min-h-screen bg-slate-50/50 items-center justify-center">
             <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -90,21 +103,21 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
     if (!gem) notFound()
 
     return (
-        <div className="flex flex-col min-h-full pb-32 bg-slate-50/50 dark:bg-slate-950/50">
+        <div className="flex flex-col min-h-full pb-48 bg-slate-50/50 dark:bg-slate-950/50">
             <PageHeader title={gem.name} showBack />
 
-            {/* Image Gallery / Hero Section */}
-            <div className="relative w-full aspect-square bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 overflow-hidden group">
-                <div className="flex overflow-x-auto h-full no-scrollbar snap-x snap-mandatory">
+            {/* Image Gallery / Hero Section - Constrained Height */}
+            <div className="relative w-full max-h-80 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 overflow-hidden group">
+                <div className="flex overflow-x-auto h-full max-h-80 no-scrollbar snap-x snap-mandatory">
                     {gem.images && gem.images.length > 0 ? (
                         gem.images.map((img: string, i: number) => (
                             <div key={i} className="flex-shrink-0 w-full h-full snap-center">
-                                <img src={img} alt={`${gem.name} ${i + 1}`} className="w-full h-full object-cover" />
+                                <img src={img} alt={`${gem.name} ${i + 1}`} className="w-full h-full max-h-80 object-contain bg-slate-50 dark:bg-slate-900" />
                             </div>
                         ))
                     ) : (
-                        <div className="flex-shrink-0 w-full h-full snap-center flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/5">
-                            <Gem className="h-24 w-24 text-primary/10 stroke-[0.5] mb-4" />
+                        <div className="flex-shrink-0 w-full h-48 snap-center flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/5">
+                            <Gem className="h-16 w-16 text-primary/10 stroke-[0.5] mb-3" />
                             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">No Images Available</p>
                         </div>
                     )}
@@ -139,7 +152,7 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
                         {gem.name}
                     </h1>
                     <p className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest">
-                        {gem.code || `#G-${gem.id.slice(0, 6)}`} · {gem.location || 'In Hand'}
+                        {gem.code || `#G-${String(gem.id).slice(0, 6)}`} · {gem.location || 'In Hand'}
                     </p>
                 </div>
 
@@ -201,8 +214,17 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
                             <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Ownership</span>
                         </div>
                         <div className="space-y-1">
-                            <p className="text-sm font-black tracking-tight capitalize">{gem.ownership.toLowerCase()}</p>
-                            <p className="text-[10px] font-bold text-muted-foreground/60">{trip ? trip.name : 'Stock Item'}</p>
+                            <OwnershipBadge acquisitionType={gem.acquisitionType} partnershipType={gem.partnershipType} />
+                            {gem.acquisitionType === 'CONSIGNMENT' && gem.ownerName && (
+                                <p className="text-[10px] font-bold text-muted-foreground/60">{gem.ownerName}</p>
+                            )}
+                            {gem.partnershipType === 'PARTNERED' && (
+                                <p className="text-[10px] font-bold text-muted-foreground/60">{gem.myPercentage}% Share</p>
+                            )}
+                            <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800">
+                                <p className="text-[10px] font-black text-muted-foreground uppercase">Cost Basis</p>
+                                <p className="text-sm font-black text-slate-900 dark:text-white">${gem.purchasePrice?.toLocaleString()}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -246,6 +268,10 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
                                 <p className="text-[10px] font-black text-muted-foreground uppercase">Color</p>
                                 <p className="text-sm font-black">{gem.color || '-'}</p>
                             </div>
+                            <div className="space-y-1">
+                                <p className="text-[10px] font-black text-muted-foreground uppercase">Treatment</p>
+                                <p className="text-sm font-black">{gem.treatment || 'NATURAL'}</p>
+                            </div>
                         </div>
                         {gem.description && (
                             <div className="space-y-1">
@@ -278,7 +304,7 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
             </div>
 
             {/* Sticky Action Bar */}
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-xl border-t dark:bg-slate-950/80 z-20">
+            <div className="fixed bottom-0 left-0 right-0 p-4 mb-[calc(4rem+env(safe-area-inset-bottom))] md:mb-0 bg-white/80 backdrop-blur-xl border-t dark:bg-slate-950/80 z-20">
                 <div className="max-w-md mx-auto space-y-3">
                     {gem.status === 'SOLD' && pendingAmount > 0 && (
                         <Button
@@ -291,6 +317,15 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
                     )}
 
                     <div className="flex gap-3">
+                        <Button
+                            variant="destructive"
+                            className="h-12 px-4 uppercase font-bold text-xs"
+                            onClick={() => setDeleteConfirmOpen(true)}
+                        >
+                            <Trash2 className="h-4 w-4 mr-2" />
+                            Delete
+                        </Button>
+
                         <Button variant="secondary" className="flex-1 h-12 uppercase font-bold text-xs" asChild>
                             <Link href={`/gems/${gem.id}/edit`}>
                                 <Pencil className="h-4 w-4 mr-2" />
@@ -314,6 +349,37 @@ export default function GemDetailsPage({ params }: GemDetailsPageProps) {
             </div>
 
             <PaymentModal gem={gem} open={paymentModalOpen} onOpenChange={setPaymentModalOpen} onSuccess={refreshData} />
+
+            {/* Delete Confirmation Dialog */}
+            {deleteConfirmOpen && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-md w-full shadow-2xl">
+                        <h3 className="text-xl font-black mb-2">Delete Gem?</h3>
+                        <p className="text-sm text-muted-foreground mb-6">
+                            Are you sure you want to delete <span className="font-bold text-slate-900 dark:text-white">{gem.name}</span>? This action cannot be undone.
+                        </p>
+                        <div className="flex gap-3">
+                            <Button
+                                variant="outline"
+                                className="flex-1"
+                                onClick={() => setDeleteConfirmOpen(false)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                className="flex-1"
+                                onClick={() => {
+                                    setDeleteConfirmOpen(false)
+                                    handleDelete()
+                                }}
+                            >
+                                Delete
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
